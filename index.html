@@ -99,6 +99,15 @@ dl.spec dd{font-weight:700;font-variant-numeric:tabular-nums}
 .zoom:hover .ph img{transform:scale(1.03)}
 .ph.tall{aspect-ratio:5/6}
 .ph.contain{background:var(--paper)}
+/* 3D */
+.m3d{position:absolute;inset:0;width:100%;height:100%;background:var(--mist);--poster-color:transparent;outline:none}
+.m3d-ar{position:absolute;left:0;bottom:0;background:var(--ink);color:#fff;border:0;padding:10px 14px;font:inherit;font-size:.72rem;font-weight:700;letter-spacing:.08em;text-transform:uppercase;cursor:pointer;transition:var(--btn-transition)}
+.m3d-ar:hover{background:var(--accent)}
+.m3d-hint{position:absolute;left:0;bottom:0;padding:10px 14px;font-size:.72rem;font-weight:600;letter-spacing:.08em;text-transform:uppercase;color:var(--muted);background:var(--paper);border-top:var(--border-thin) solid var(--rule);border-right:var(--border-thin) solid var(--rule);pointer-events:none}
+.viewtog{position:absolute;left:0;top:0;z-index:2;display:flex;background:var(--paper);border-bottom:var(--border-thin) solid var(--rule);border-right:var(--border-thin) solid var(--rule)}
+.viewtog button{background:none;border:0;padding:9px 14px;font:inherit;font-size:.72rem;font-weight:700;letter-spacing:.08em;text-transform:uppercase;cursor:pointer;opacity:.55;border-bottom:2px solid transparent;transition:var(--btn-transition)}
+.viewtog button[aria-pressed="true"]{opacity:1;border-bottom-color:var(--accent)}
+.viewtog button:hover{opacity:1}
 .pager{position:absolute;right:0;bottom:0;display:flex;align-items:center;background:var(--paper);border-top:var(--border-thin) solid var(--rule);border-left:var(--border-thin) solid var(--rule);font-size:.8rem;font-weight:600;font-variant-numeric:tabular-nums}
 .pager button{width:34px;height:34px;background:none;border:0;cursor:pointer;font-size:1.05rem;transition:var(--btn-transition)}
 .pager button:hover{background:var(--ink);color:#fff}
@@ -400,6 +409,27 @@ const PRODUCTS = [
   {id:'monitor',cat:'extra',name:'Monitor de recreação',variants:[{id:'u',label:'por monitor',price:150,photos:[]}]}
 ];
 
+/* ---------- Modelos 3D (GLB em ./models, medidas reais da ficha) ----------
+   Um arquivo por brinquedo; os tamanhos usam o mesmo arquivo em escala (relação das alturas da ficha).
+   Brinquedos sem modelo aqui continuam só com fotos. */
+const MODELS = {
+  'chute-a-gol':          {file:'chute-a-gol.glb'},
+  'castelinho-pula-pula': {file:'castelinho-pula-pula.glb'},
+  'futebol-de-sabao':     {file:'futebol-de-sabao.glb'},
+  'toboga-inflavel':      {file:'toboga-inflavel.glb'},
+  'cama-elastica':        {file:'cama-elastica.glb',      scale:{'244':1,'305':1.2013,'405':1.5130}},
+  'piscina-de-bolinha':   {file:'piscina-de-bolinha.glb', scale:{'150':1,'200':1.2571}},
+  'pimbolim':             {file:'pimbolim.glb'},
+  'air-game':             {file:'air-game.glb'},
+  'basquete':             {file:'basquete.glb'},
+  'fliperama':            {file:'fliperama.glb'}
+};
+let mvLoading=null;
+function loadViewer(){
+  if(!mvLoading) mvLoading=import('./vendor/model-viewer.min.js').catch(()=>{ mvLoading=null; });
+  return mvLoading;
+}
+
 /* ---------- Utilidades ---------- */
 const $ = s=>document.querySelector(s);
 const money = n => 'R$ ' + n.toLocaleString('pt-BR');
@@ -418,8 +448,16 @@ const subtotal = ()=>Object.keys(cart).reduce((a,k)=>a+byKey(k).v.price*cart[k],
 
 /* ---------- Componentes ---------- */
 function media(p,cls){
-  const s=S(p.id), v=p.variants[s.v], list=v.photos, i=Math.min(s.p,list.length-1), f=list[i];
-  return `<div class="ph ${cls||''} ${f.fit==='contain'?'contain':''}"><img src="./img/${f.file}" alt="${f.alt}" style="object-position:${f.pos};object-fit:${f.fit}" loading="lazy">
+  const s=S(p.id), v=p.variants[s.v], list=v.photos, i=Math.min(s.p,list.length-1), f=list[i], M=MODELS[p.id];
+  if(M){
+    const tog=`<div class="viewtog" role="group" aria-label="Ver ${p.name}"><button type="button" data-mode="${p.id}" data-on="0" aria-pressed="${!s.m}">Fotos</button><button type="button" data-mode="${p.id}" data-on="1" aria-pressed="${!!s.m}">3D</button></div>`;
+    if(s.m){
+      const k=M.scale&&M.scale[v.id]||1, sc=k+' '+k+' '+k;
+      return `<div class="ph ${cls||''}">${tog}<model-viewer class="m3d" src="./models/${M.file}" alt="${p.name}${v.label?' ('+v.label+')':''} em 3D" camera-controls touch-action="pan-y" auto-rotate auto-rotate-delay="2500" rotation-per-second="14deg" shadow-intensity="1" shadow-softness="1" exposure="1.05" environment-image="neutral" interaction-prompt="none" scale="${sc}" ar ar-modes="webxr scene-viewer quick-look" ar-scale="fixed" ar-placement="floor"><button slot="ar-button" class="m3d-ar" type="button">Ver no seu espaço</button></model-viewer><span class="m3d-hint">Arraste para girar</span></div>`;
+    }
+  }
+  const tog0 = M ? `<div class="viewtog" role="group" aria-label="Ver ${p.name}"><button type="button" data-mode="${p.id}" data-on="0" aria-pressed="true">Fotos</button><button type="button" data-mode="${p.id}" data-on="1" aria-pressed="false">3D</button></div>` : '';
+  return `<div class="ph ${cls||''} ${f.fit==='contain'?'contain':''}">${tog0}<img src="./img/${f.file}" alt="${f.alt}" style="object-position:${f.pos};object-fit:${f.fit}" loading="lazy">
     ${list.length>1?`<div class="pager" role="group" aria-label="Fotos de ${p.name}"><button type="button" data-ph="${p.id}" data-dir="-1" aria-label="Foto anterior">‹</button><span>${i+1} / ${list.length}</span><button type="button" data-ph="${p.id}" data-dir="1" aria-label="Próxima foto">›</button></div>`:''}</div>`;
 }
 function sizes(p){
@@ -521,6 +559,8 @@ document.addEventListener('click',e=>{
   if(d) setQty(d.dataset.dec,(cart[d.dataset.dec]||0)-1);
   if(i) setQty(i.dataset.inc,(cart[i.dataset.inc]||0)+1);
   if(r) setQty(r.dataset.rm,0);
+  const mo=e.target.closest('[data-mode]');
+  if(mo){ const s=S(mo.dataset.mode); s.m=mo.dataset.on==='1'; if(s.m) loadViewer(); rerender(`[data-mode="${mo.dataset.mode}"][data-on="${mo.dataset.on}"]`); }
   if(z){ const s=S(z.dataset.var); s.v=+z.dataset.idx; s.p=0; rerender(`[data-var="${z.dataset.var}"][data-idx="${z.dataset.idx}"]`); }
   if(g){ const p=prod(g.dataset.ph), s=S(p.id), n=p.variants[s.v].photos.length; s.p=(s.p+ +g.dataset.dir+n)%n; rerender(`[data-ph="${p.id}"][data-dir="${g.dataset.dir}"]`); }
 });
