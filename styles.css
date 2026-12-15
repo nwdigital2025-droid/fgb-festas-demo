@@ -251,3 +251,21 @@ details.prev summary{cursor:pointer;font-weight:600;color:var(--vinho)}
 .cv-ph,.feat-ph{background:#fff}
 .cv-ph img,.feat-ph img,.det-img{object-fit:contain;background:#fff}
 .det-media{background:#fff}
+
+/* catálogo: um carrossel por categoria */
+.grp.fits .cv-nav,.grp.fits .cv-prog{display:flex}
+.grp.one .cv-nav,.grp.one .cv-prog{display:none}
+.grp.one .cv-card{flex:0 0 82%;max-width:320px}
+@media(min-width:760px){.grp.one .cv-card{flex-basis:300px}}
+.grp.band-dark .cv-sizes .sz{border-color:rgba(255,255,255,.55);color:#fff}
+.grp.band-dark .cv-sizes .sz[aria-pressed=true]{background:#fff;color:var(--vinho);border-color:#fff}
+.cv-por{margin:6px 0 0;font-size:12px;font-weight:800;letter-spacing:.14em;text-transform:uppercase;color:var(--mut)}
+.cv-sizes,.szs{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px}
+.sz{min-height:34px;padding:0 10px;background:transparent;border:1px solid var(--linha);border-radius:var(--r);color:var(--tinta);font:600 12.5px Outfit,sans-serif;letter-spacing:.04em;cursor:pointer}
+.sz[aria-pressed=true]{background:var(--vinho);border-color:var(--vinho);color:#fff}
+.cv-body .buy{margin-top:auto}
+.cv-card .stepper span{padding:0 10px;font-size:12px;font-weight:600;white-space:nowrap}
+.det-sizes{margin-top:14px}
+.det-sizes .det-l{display:block;margin:0}
+.det-sizes .sz{min-height:42px;padding:0 14px;font-size:14px}
+.grp.one .cv-nav{display:flex}
