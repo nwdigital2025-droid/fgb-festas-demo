@@ -1,0 +1,16 @@
+/*.glb
+  Content-Type: model/gltf-binary
+  Access-Control-Allow-Origin: *
+/*.usdz
+  Content-Type: model/vnd.usdz+zip
+  Access-Control-Allow-Origin: *
+/media/models/*
+  Content-Type: model/gltf-binary
+  Access-Control-Allow-Origin: *
+  Cache-Control: public, max-age=3600
+/media/usdz/*
+  Content-Type: model/vnd.usdz+zip
+  Access-Control-Allow-Origin: *
+  Cache-Control: public, max-age=3600
+/*
+  X-Robots-Tag: noindex, nofollow

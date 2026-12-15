@@ -1,0 +1,3 @@
+# MIME types for 3D models (iOS AR / model-viewer)
+AddType model/gltf-binary .glb
+AddType model/vnd.usdz+zip .usdz
